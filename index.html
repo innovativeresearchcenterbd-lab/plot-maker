@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRC Plot Maker</title>
+<meta name="claude:search" content="IRC Plot Maker, a research tool from IRC Innovative Research Center that turns ADME, DFT and toxicity Excel sheets into publication-ready plots. Students drop ZIP or Excel files, press Generate, preview the bar charts, dot grids and radar plots, and download every figure as PNG, PDF, SVG and TIFF in one ZIP. Styled like the IRC website with a navy hero, blue buttons and white rounded cards; Python runs in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:#1d5fd6;--blue2:#4f8cff;--navy:#0d1830;--bg:light-dark(#f4f6fb,#0b1222);--card:light-dark(#fff,#121c31);--soft:light-dark(#f1f4f9,#1a2540);--ink:light-dark(#0f172a,#e6ebf5);--mut:light-dark(#5b6476,#97a3ba);--line:light-dark(#e3e8f0,#24304a);--red:#dc2626;--green:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.bn{font-family:"Hind Siliguri",Inter,sans-serif}
+nav{background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.mark{font:800 30px/1 Inter,sans-serif;color:var(--blue);letter-spacing:-1px}
+.mark span{color:var(--green)}
+.brand small{display:block;font:700 14px/1.1 Inter,sans-serif;color:var(--blue)}
+.brand small+small{font-weight:500;color:var(--ink);font-size:12px}
+.navr{display:flex;gap:10px;align-items:center;font-size:15px}
+.navr .cur{color:var(--blue);font-weight:600;border-bottom:2px solid var(--blue);padding-bottom:2px}
+.hero{background:radial-gradient(1000px 400px at 80% 0,#1e3a72 0,transparent 70%),var(--navy);color:#fff;padding:46px 0 92px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+.pill i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+h1{font:800 clamp(34px,5.4vw,54px)/1.05 Inter,sans-serif;letter-spacing:-1.5px;margin:18px 0 14px}
+h1 em{font-style:normal;color:var(--blue2);display:block}
+.hero p{max-width:640px;color:#c9d3e6;margin:0 0 6px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;font-weight:600}
+.ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff}
+.ic svg{width:16px;height:16px}
+.ic,.steps .ic,#drop .ic{color:#fff}[hidden]{display:none!important}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.demo{display:none}}
+.demo{background:#fff;color:#0f172a;border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.demo .dh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#5b6476;margin-bottom:8px}
+.demo .dh b{color:#16a34a}
+.demo svg{display:block;width:100%;height:auto}
+.b1{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}.b2{background:linear-gradient(135deg,#22c55e,#15803d)}.b3{background:linear-gradient(135deg,#f59e0b,#d97706)}.b4{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:-58px;padding-bottom:40px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(13,24,48,.08)}
+.col{display:grid;gap:22px;align-content:start}
+.tag{font-size:13px;font-weight:700;color:var(--blue)}
+h2{font:700 22px/1.25 Inter,sans-serif;margin:2px 0 6px;letter-spacing:-.3px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+#drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed light-dark(#bcd0f5,#2f4a80);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;background:light-dark(#f6f9ff,#14203a);transition:border-color .15s,background .15s}
+#drop:hover,#drop.over{border-color:var(--blue);background:light-dark(#eaf1ff,#18284a)}
+#drop .ic{width:52px;height:52px}#drop .ic svg{width:26px;height:26px}
+#drop b{font-size:17px}#drop span{color:var(--mut);font-size:14px}
+#drop input{position:absolute;opacity:0;width:1px;height:1px}
+#drop:focus-within{outline:3px solid var(--blue2);outline-offset:3px}
+ul#flist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+#flist li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:8px 8px 8px 14px;font-size:14px;font-weight:500}
+#flist button{background:none;border:0;color:var(--red);font:600 14px Inter,sans-serif;cursor:pointer;min-height:36px;padding:0 10px;border-radius:8px}
+#flist button:hover{background:light-dark(#fee2e2,#3a1a1a)}
+fieldset{border:0;padding:0;margin:20px 0 0}
+legend{font-weight:600;margin-bottom:8px;padding:0;font-size:15px}
+.fmts{display:flex;flex-wrap:wrap;gap:8px}
+.fmts label{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;background:var(--card)}
+.fmts label:has(input:checked){border-color:var(--blue);background:light-dark(#eaf1ff,#18284a);color:var(--blue)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;margin-top:20px;width:100%;transition:background .15s}
+.btn:hover:not(:disabled){background:#174fb5}
+.btn.alt{background:var(--green)}.btn.alt:hover{background:#12813b}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,#flist button:focus-visible,.fmts label:focus-within{outline:3px solid var(--blue2);outline-offset:2px}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:16px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:99px;transition:width .3s}
+#status{margin:10px 0 0;font-size:14px;color:var(--mut)}
+#status.err{color:var(--red);font-weight:500}
+#log{margin:12px 0 0;max-height:180px;overflow:auto;font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:10px;padding:12px;white-space:pre-wrap}
+#log:empty{display:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
+.steps .ic{width:40px;height:40px;border-radius:12px;font-weight:800;font-size:16px}
+.steps b{display:block}
+.steps span{color:var(--mut);font-size:14px}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+.note{margin:16px 0 0;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:12px}
+.stat .ic{width:36px;height:36px;border-radius:10px;flex:none}
+.stat small{display:block;color:var(--mut);font-size:13px}.stat b{font-size:15px}
+.results{grid-column:1/-1}
+.rh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.rh .btn{width:auto;margin:0}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+#gal figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in;transition:box-shadow .15s,transform .15s}
+#gal figure:hover,#gal figure:focus{box-shadow:0 8px 22px rgba(13,24,48,.14);transform:translateY(-2px);outline:none}
+#gal img{display:block;width:100%;height:170px;object-fit:contain;padding:6px}
+#gal figcaption{background:var(--card);color:var(--ink);font-size:13px;font-weight:500;padding:8px 10px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;padding:44px 20px;text-align:center;color:var(--mut)}
+#big{position:fixed;inset:0;background:rgba(8,14,30,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#big.on{display:flex}#big img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}
+#big button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;font-size:22px;border:0;background:#fff;color:#000;cursor:pointer}
+footer{background:var(--navy);color:#aab6cc;font-size:14px;padding:22px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer b{color:#fff}
+@media(max-width:600px){.navr .hide{display:none}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><span class="mark">I<span>R</span>C</span><span><small>INNOVATIVE</small><small>RESEARCH CENTER</small></span></a>
+  <div class="navr"><span class="hide">Research tools</span><span class="cur">Plot Maker</span></div>
+</div></nav>
+
+<section class="hero"><div class="wrap hgrid"><div>
+  <span class="pill"><i></i>Free research tool for IRC students</span>
+  <h1>Research Plot Maker<em>ADME · DFT · Toxicity</em></h1>
+  <p>Upload your Excel sheets and get 300 dpi, publication-ready figures in one click. Everything runs in your browser, so your data never leaves your computer.</p>
+  <p class="bn">ZIP বা Excel ফাইল দিন, Generate চাপুন, সব ছবি একটি ZIP হিসেবে ডাউনলোড করুন।</p>
+  <div class="chips">
+    <span class="chip"><span class="ic b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>ADME bar chart</span>
+    <span class="chip"><span class="ic b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>DFT energies</span>
+    <span class="chip"><span class="ic b3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg></span>Toxicity radar</span>
+  </div>
+  </div>
+  <div class="demo" aria-hidden="true">
+    <div class="dh"><span>DFT plot · sample</span><b>300 dpi</b></div>
+    <svg viewBox="0 0 320 180">
+      <line x1="20" y1="100" x2="310" y2="100" stroke="#0f172a" stroke-width="1.2"/>
+      <g stroke="#0f172a" stroke-width=".6">
+        <rect x="34" y="100" width="12" height="58" fill="#1f77b4"/><rect x="48" y="100" width="12" height="14" fill="#d62728"/><rect x="62" y="52" width="12" height="48" fill="#2ca02c"/><rect x="76" y="76" width="12" height="24" fill="#9467bd"/><rect x="90" y="96" width="12" height="4" fill="#ff7f0e"/>
+        <rect x="134" y="100" width="12" height="54" fill="#1f77b4"/><rect x="148" y="100" width="12" height="22" fill="#d62728"/><rect x="162" y="64" width="12" height="36" fill="#2ca02c"/><rect x="176" y="82" width="12" height="18" fill="#9467bd"/><rect x="190" y="95" width="12" height="5" fill="#ff7f0e"/>
+        <rect x="234" y="100" width="12" height="62" fill="#1f77b4"/><rect x="248" y="100" width="12" height="10" fill="#d62728"/><rect x="262" y="44" width="12" height="56" fill="#2ca02c"/><rect x="276" y="72" width="12" height="28" fill="#9467bd"/><rect x="290" y="96" width="12" height="4" fill="#ff7f0e"/>
+      </g>
+      <g font-size="9" font-family="Inter,sans-serif" fill="#5b6476"><text x="56" y="176">Cmpd-1</text><text x="156" y="176">Cmpd-2</text><text x="256" y="176">Cmpd-3</text></g>
+      <g font-size="8.5" font-family="Inter,sans-serif" font-weight="600"><rect x="24" y="8" width="8" height="8" fill="#1f77b4"/><text x="35" y="15.5">HOMO</text><rect x="74" y="8" width="8" height="8" fill="#d62728"/><text x="85" y="15.5">LUMO</text><rect x="124" y="8" width="8" height="8" fill="#2ca02c"/><text x="135" y="15.5">Gap</text><rect x="164" y="8" width="8" height="8" fill="#9467bd"/><text x="175" y="15.5">Hardness</text><rect x="228" y="8" width="8" height="8" fill="#ff7f0e"/><text x="239" y="15.5">Softness</text></g>
+    </svg>
+  </div>
+</div></section>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card">
+      <div class="tag">Step 1</div>
+      <h2>Upload your files</h2>
+      <p class="sub">ZIP folders or individual .xlsx / .xls files. You can add several at once.</p>
+      <label id="drop"><input id="pick" type="file" multiple accept=".zip,.xlsx,.xls">
+        <span class="ic b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
+        <b>Drag and drop files here</b>
+        <span>or click to browse · <span class="bn">ফাইল বেছে নিন</span></span>
+      </label>
+      <ul id="flist"></ul>
+      <fieldset><legend>Step 2 · Output formats</legend>
+        <div class="fmts">
+          <label><input type="checkbox" name="fmt" value="png" checked> PNG</label>
+          <label><input type="checkbox" name="fmt" value="pdf" checked> PDF</label>
+          <label><input type="checkbox" name="fmt" value="svg" checked> SVG</label>
+          <label><input type="checkbox" name="fmt" value="tiff" checked> TIFF</label>
+        </div>
+      </fieldset>
+      <button id="go" class="btn" disabled>Starting the Python engine…</button>
+      <div class="bar"><i id="pbar"></i></div>
+      <p id="status">Loading…</p>
+      <div id="log"></div>
+    </section>
+  </div>
+  <aside class="col">
+    <section class="card">
+      <div class="tag">Before you start</div>
+      <h2>Prepare your files</h2>
+      <ol class="steps">
+        <li><span class="ic b1">1</span><div><b>One folder per compound set</b><span>Zip each folder. The folder name becomes the figure prefix.</span></div></li>
+        <li><span class="ic b2">2</span><div><b>Name files by type</b><span>Names must contain <code>ADME</code>, <code>DFT</code> or <code>Tox</code>, e.g. <code>Toxicity.xlsx</code>.</span></div></li>
+        <li><span class="ic b3">3</span><div><b>Generate and download</b><span>Preview every plot, then download all formats in one ZIP.</span></div></li>
+      </ol>
+      <p class="note bn">প্রতিটি ফোল্ডারে ADME, DFT ও Toxicity ফাইল রাখুন। ফাইলের নামে এই শব্দগুলো থাকতে হবে।</p>
+    </section>
+    <section class="card">
+      <h2>What you get</h2>
+      <div class="stats">
+        <div class="stat"><span class="ic b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></span><div><small>Resolution</small><b>300 dpi</b></div></div>
+        <div class="stat"><span class="ic b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4 10-10"/></svg></span><div><small>Formats</small><b>4 formats</b></div></div>
+        <div class="stat"><span class="ic b3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7"/></svg></span><div><small>Figures per set</small><b>Up to 7</b></div></div>
+        <div class="stat"><span class="ic b4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><small>Privacy</small><b>No upload</b></div></div>
+      </div>
+    </section>
+  </aside>
+  <section class="card results">
+    <div class="rh">
+      <div><div class="tag">Step 3</div><h2>Your plots</h2><p class="sub" style="margin:0">Click a plot to view it full size. Untick TIFF for a faster run.</p></div>
+      <button id="dl" class="btn alt" hidden>Download all plots (ZIP)</button>
+    </div>
+    <div id="gal"><div class="empty">Your plots will appear here after you press Generate.</div></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span><b>IRC Innovative Research Center</b> · Research training and consultancy in Bangladesh</span><span>Plot Maker · runs fully in your browser</span></div></footer>
+<div id="big" role="dialog" aria-label="Plot preview"><button id="bx" aria-label="Close">×</button><img id="bimg" alt=""></div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const go = $("#go"), dl = $("#dl"), log = $("#log"), st = $("#status"), pbar = $("#pbar"), gal = $("#gal");
+let files = [], ready = false, busy = false, zipBlob = null, urls = [];
+const worker = new Worker("worker.js");
+
+const setP = (p) => { pbar.style.width = p + "%"; };
+const say = (t, err) => { st.textContent = t; st.className = err ? "err" : ""; };
+const addLog = (t) => { log.textContent += t + "\n"; log.scrollTop = log.scrollHeight; };
+const refresh = () => {
+  go.disabled = !ready || busy || !files.length;
+  go.textContent = !ready ? "Starting the Python engine…" : busy ? "Working…" : files.length ? "Generate plots" : "Add files first";
+};
+const showList = () => {
+  const ul = $("#flist"); ul.textContent = "";
+  files.forEach((f, i) => {
+    const li = document.createElement("li");
+    const s = document.createElement("span"); s.textContent = `${f.name} · ${(f.size / 1024).toFixed(0)} KB`;
+    const b = document.createElement("button"); b.textContent = "Remove"; b.onclick = (e) => { e.preventDefault(); files.splice(i, 1); showList(); };
+    li.append(s, b); ul.append(li);
+  });
+  refresh();
+};
+const add = (list) => {
+  for (const f of list) {
+    if (!/\.(zip|xlsx|xls)$/i.test(f.name)) { say(`Skipped ${f.name}: only ZIP, XLSX or XLS.`, true); continue; }
+    files = files.filter((x) => x.name !== f.name).concat(f);
+  }
+  showList();
+};
+
+$("#pick").onchange = (e) => { add(e.target.files); e.target.value = ""; };
+const drop = $("#drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => add(e.dataTransfer.files));
+
+go.onclick = async () => {
+  const formats = [...document.querySelectorAll("input[name=fmt]:checked")].map((c) => c.value);
+  if (!formats.length) { say("Tick at least one format.", true); return; }
+  busy = true; refresh(); log.textContent = ""; dl.hidden = true; setP(10);
+  say("Reading files and drawing plots… this can take a minute.");
+  const payload = await Promise.all(files.map(async (f) => ({ name: f.name, data: await f.arrayBuffer() })));
+  worker.postMessage({ cmd: "run", files: payload, formats }, payload.map((p) => p.data));
+};
+
+const show = (previews) => {
+  urls.forEach(URL.revokeObjectURL); urls = []; gal.textContent = "";
+  previews.forEach((p) => {
+    const u = URL.createObjectURL(new Blob([p.data], { type: "image/png" })); urls.push(u);
+    const fig = document.createElement("figure"); fig.tabIndex = 0;
+    const img = document.createElement("img"); img.src = u; img.alt = p.name;
+    const cap = document.createElement("figcaption"); cap.textContent = p.name.split("/").pop().replace(/\.png$/, "");
+    fig.append(img, cap);
+    const open = () => { $("#bimg").src = u; $("#big").classList.add("on"); $("#bx").focus(); };
+    fig.onclick = open; fig.onkeydown = (e) => { if (e.key === "Enter") open(); };
+    gal.append(fig);
+  });
+};
+const close = () => $("#big").classList.remove("on");
+$("#bx").onclick = close; $("#big").onclick = (e) => { if (e.target.id === "big") close(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+dl.onclick = async () => {
+  if (!zipBlob) return;
+  const name = "All_Corrected_Plots_Output.zip";
+  try {
+    if (window.claude && window.claude.use) {
+      const d = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 3000))]);
+      if (d) { await d.save({ filename: name, data: zipBlob }); return; }
+    }
+  } catch (e) { /* fall back to a normal link */ }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(zipBlob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+};
+
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === "status") { say(m.text); setP(m.pct); }
+  else if (m.type === "ready") { ready = true; setP(0); say("Ready. Add your files and press Generate."); refresh(); }
+  else if (m.type === "log") addLog(m.text);
+  else if (m.type === "done") {
+    busy = false; setP(100); refresh();
+    zipBlob = new Blob([m.zip], { type: "application/zip" });
+    say(`Done: ${m.previews.length} plots. Download the ZIP for every format.`);
+    dl.hidden = false; show(m.previews);
+  } else if (m.type === "error") {
+    busy = false; setP(0); refresh(); say("Something went wrong: " + m.text, true);
+  }
+};
+worker.onerror = (e) => say("Could not start the Python engine: " + (e.message || "check your connection and reload."), true);
+worker.postMessage({ cmd: "boot", base: location.href });
+}
+</script>
+</body>
+</html>
